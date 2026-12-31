@@ -22,7 +22,7 @@ TODO(template): List the main directories and what each one holds.
 - Keep each change to one topic, and match the style of the code around it.
 - Add or update tests when behavior changes. Never skip, delete or weaken a test to make it pass.
 - Put build and test commands in `scripts/`, not in the workflow files.
-- Pin GitHub Actions to a full commit SHA, with the version in a comment. Then run `gh actions-lock` and commit `.github/workflows/actions.lock`. Never edit that file by hand.
+- Pin GitHub Actions to an exact release tag, then run `gh actions-lock` and commit `.github/workflows/actions.lock`, which pins the commits. Never edit that file by hand.
 - Branch from `hot-fix` for a bug with an issue, or from `develop` for anything else. Never push to `main`. See [docs/releasing.md](docs/releasing.md).
 - Merge with a merge commit. Do not squash or rebase.
 
