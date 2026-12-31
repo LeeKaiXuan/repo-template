@@ -6,9 +6,25 @@
 | --- | --- | --- |
 | `main` | Released code. Protected. | Pull requests from `develop` or `hot-fix` only |
 | `develop` | New features and other development | Topic branches, and `hot-fix` |
-| `hot-fix` | Fixes for reported bugs only, each linked to an issue | Commits that the maintainer makes directly on it, and fast-forwards to `main` |
+| `hot-fix` | Fixes for reported bugs only. Each commit names its issue | Commits that the maintainer makes directly on it, and fast-forwards to `main` |
 
 Nothing is ever merged into `hot-fix`, not even `main`. That keeps unreleased features out of a patch release. The `branch-policy` check rejects pull requests into `hot-fix`, and rejects a `hot-fix` release that contains a merge commit or a commit made on `develop`.
+
+The title of each commit on `hot-fix` names the bug it fixes:
+
+```text
+Fix the crash on empty input (#12)
+```
+
+`branch-policy` reads these titles when `hot-fix` is released. Each `#<number>` must be an issue in this repository, not a pull request, with the `bug` label. The bug report form adds that label. Only a [security fix](#fix-a-security-vulnerability) names an advisory instead.
+
+If a commit with a missing or wrong number is already on `hot-fix`, you cannot change its title, because the ruleset does not allow a force push. Add a line to the description of the release pull request instead, with the commit and the right issue:
+
+```text
+1a2b3c4 #12
+```
+
+Write one line for each commit, and nothing else on that line. It replaces every number in the title, and `branch-policy` checks it in the same way. The check runs again when you save the description.
 
 All pull requests use a merge commit. Squash and rebase merges are turned off, because `develop` and `hot-fix` live on after each merge and need to share history with `main`.
 
@@ -61,13 +77,13 @@ The workflow works out the version with `scripts/next-version`.
 
 ## Fix a security vulnerability
 
-Keep the problem private until the fixed version is out. Do not open an issue for it. This is the one case where a fix on `hot-fix` has no linked issue.
+Keep the problem private until the fixed version is out. Do not open an issue for it. This is the one case where a commit on `hot-fix` names no issue. Its title names the advisory instead, for example `Fix a path traversal in uploads (GHSA-xxxx-xxxx-xxxx)`.
 
 1. In the **Security** tab, open the report and choose **Accept and open as draft**. If you found the problem yourself, create a draft security advisory. Reply to the reporter early, even if you cannot start yet.
-2. In the advisory, choose **Start a temporary private fork**. Create a branch there from `hot-fix`, and fix the problem. CI does not run in this fork, so run `lint`, `test` and `build` on your machine.
+2. In the advisory, choose **Start a temporary private fork**. Create a branch there from `hot-fix`, and fix the problem. CI does not run in this fork, so run `lint`, `test` and `build` on your machine. Put the advisory's ID in each commit title. Check it before you push in step 4, because the pull request description can add an issue but not an advisory.
 3. Agree on a date with the reporter. Fill in the affected versions, the severity and the credits. Request a CVE if you want one.
 4. On that date, push the fix commits from your machine directly to `hot-fix` in this repository. The fix is public from here on, so do the remaining steps without a break.
-5. Release `hot-fix` as described above. In the release notes, say that this is a security fix.
+5. Release `hot-fix` as described above. `branch-policy` warns about each commit that names an advisory, because it cannot read drafts. Check that the ID is the right one. In the release notes, say that this is a security fix.
 6. Add the fixed version to the advisory, then publish it. Publishing deletes the private fork.
 
 Do not use **Merge pull request(s)** in the advisory. It skips the rules that protect the branch, and no status checks run.

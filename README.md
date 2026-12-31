@@ -8,6 +8,18 @@ TODO(template): One sentence on what this project does and who it is for.
 
 TODO(template): The problem it solves, and how it differs from existing tools.
 
+## Requirements
+
+TODO(template): List the environment and packages that this project needs, with versions. Delete the rows that do not apply.
+
+| To | You need |
+| --- | --- |
+| Run | TODO(template): operating system, runtime, system packages |
+| Build | TODO(template): compiler or toolchain, build tools |
+| Test | TODO(template): test tools, services, hardware |
+
+`./scripts/setup` installs TODO(template). Install the rest yourself first.
+
 ## Getting started
 
 ```sh
