@@ -51,7 +51,9 @@ jobs:
               --jq '.commits[] | [.sha, .parents[].sha] | join(" ")'
           }
 
-          develop_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/heads/develop" --jq .sha)"
+          if ! develop_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/heads/develop" --jq .sha)"; then
+            fail "Cannot read the develop branch. The line above has the reason. HTTP 422 or 404 means that it does not exist: create it from main, then run this check again."
+          fi
           develop="$(new_commits "$develop_sha")"
           hot_fix="$(new_commits "$HEAD_SHA")"
 
@@ -78,11 +80,12 @@ jobs:
           done <<< "$hot_fix"
 
           # Each commit title must name a bug report, or a security advisory instead.
+          # Commit IDs have up to 40 digits in a SHA-1 repository, and up to 64 in a SHA-256 one.
           # A line "<commit> #<issue>" in the pull request description replaces what the title names.
           titles="$(gh api --paginate "repos/$GITHUB_REPOSITORY/compare/main...$HEAD_SHA?per_page=100" \
             --jq '.commits[] | .sha + " " + (.commit.message | split("\n")[0])')"
           description="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq '.body // ""')"
-          correction='^[[:space:]]*([-*][[:space:]]+)?`?([0-9a-f]{7,40})`?:?[[:space:]]+(#[1-9][0-9]*([[:space:],]+#[1-9][0-9]*)*)[[:space:]]*$'
+          correction='^[[:space:]]*([-*][[:space:]]+)?`?([0-9a-f]{7,64})`?:?[[:space:]]+(#[1-9][0-9]*([[:space:],]+#[1-9][0-9]*)*)[[:space:]]*$'
           declare -A corrected
           while IFS= read -r line; do
             if [[ ! "$line" =~ $correction ]]; then continue; fi
