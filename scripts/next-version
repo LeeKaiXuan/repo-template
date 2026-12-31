@@ -7,6 +7,11 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
+if [[ "$(git rev-parse --is-shallow-repository)" == true ]]; then
+    echo "The git history is incomplete. Run: git fetch --unshallow --tags" >&2
+    exit 1
+fi
+
 number='(0|[1-9][0-9]*)'
 tags="$(git tag --merged HEAD --sort=-version:refname)"
 last="$(grep -Em1 "^$number\\.$number\\.$number\$" <<< "$tags" || true)"
