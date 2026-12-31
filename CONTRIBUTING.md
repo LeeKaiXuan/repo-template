@@ -12,7 +12,7 @@ For security problems, follow [SECURITY.md](SECURITY.md) instead.
 
 Open an issue with the feature request form **before** you write any code. Features add long-term maintenance work, so we agree on the idea first. A pull request for a feature that nobody has discussed may be closed.
 
-Small fixes, such as typos and clear bugs, can go straight to a pull request against `develop`. Fixes on `hot-fix` need an issue.
+Small fixes, such as typos and clear bugs, can go straight to a pull request.
 
 ## Set up and test
 
@@ -27,7 +27,7 @@ CI runs these same four scripts, so a change that passes on your machine should 
 
 ## Send a pull request
 
-1. Create a branch from `hot-fix` for a bug fix that has an issue, or from `develop` for anything else. Open the pull request against that same branch, not `main`.
+1. Create a branch from `develop`, and open the pull request against `develop`. The maintainer decides whether a bug fix also goes out early through `hot-fix`.
 2. Keep the pull request to one topic.
 3. Add or update tests when behavior changes.
 4. Update the documentation when users will notice the change.

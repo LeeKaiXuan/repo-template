@@ -16,7 +16,7 @@
 每一項都寫了網頁上的位置。`gh` 指令是同一個操作的另一種做法，二選一就好，在 repo 的資料夾裡執行，`{owner}/{repo}` 會自動代入。
 
 - [ ] **兩步驟驗證**：個人帳號的 **Settings → Password and authentication**。
-- [ ] **長期分支**：從 `main` 建立 `develop` 和 `hot-fix`。用範本建 repo 時如果勾了 **Include all branches**，就已經有了。
+- [ ] **長期分支**：從 `main` 建立 `develop` 和 `hot-fix`。用範本建 repo 時**不要勾 Include all branches**：那樣建出來的分支沒有共同歷史，不能互相合併或開 PR。
 
   ```sh
   git push origin main:develop main:hot-fix
@@ -59,7 +59,7 @@
   gh api -X PUT 'repos/{owner}/{repo}/vulnerability-alerts'
   ```
 
-  如果也開了 Dependabot security updates，它的 PR 會指向 `main`，被 `branch-policy` 擋下。把 PR 的目標分支改成 `hot-fix` 就好。
+  如果也開了 Dependabot security updates，它的 PR 會指向 `main`，被 `branch-policy` 擋下。把 PR 的目標分支改成 `develop` 就好。
 
 ## 3. 鎖定 GitHub Actions 版本
 
@@ -101,6 +101,8 @@ gh actions-lock
   gh api -X PUT 'repos/{owner}/{repo}/private-vulnerability-reporting'
   ```
 
+  有人回報時要收得到通知：repo 首頁的 **Watch** 選 **All Activity**，或在 **Custom** 勾選 **Security alerts**。處理步驟在 [releasing.md](releasing.md#fix-a-security-vulnerability)。
+
 - [ ] **擋下誤傳的密碼**：在同一頁開啟 **Secret Protection** 和 **Push protection**。
 
   ```sh
@@ -115,7 +117,9 @@ gh actions-lock
 最後確認設定有生效：
 
 ```sh
-gh api 'repos/{owner}/{repo}' --jq '{visibility, allow_merge_commit, allow_squash_merge, allow_rebase_merge, delete_branch_on_merge, security_and_analysis}'
+gh api 'repos/{owner}/{repo}' --jq '{visibility, allow_merge_commit, allow_squash_merge, allow_rebase_merge, delete_branch_on_merge, merge_commit_title, merge_commit_message, has_wiki, has_projects, security_and_analysis}'
+gh api 'repos/{owner}/{repo}/actions/permissions/workflow'
+gh api 'repos/{owner}/{repo}/vulnerability-alerts' --silent && echo 'Dependabot alerts: on'
 gh api 'repos/{owner}/{repo}/immutable-releases'
 gh api 'repos/{owner}/{repo}/private-vulnerability-reporting'
 gh api 'repos/{owner}/{repo}/rules/branches/main' --jq '.[].type'

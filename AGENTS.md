@@ -23,7 +23,7 @@ TODO(template): List the main directories and what each one holds.
 - Add or update tests when behavior changes. Never skip, delete or weaken a test to make it pass.
 - Put build and test commands in `scripts/`, not in the workflow files.
 - Pin GitHub Actions to an exact release tag, then run `gh actions-lock` and commit `.github/workflows/actions.lock`, which pins the commits. Never edit that file by hand.
-- Branch from `hot-fix` for a bug with an issue, or from `develop` for anything else. Never push to `main`. See [docs/releasing.md](docs/releasing.md).
+- Work on `develop`. Use `hot-fix` only when the maintainer asks for a fix there. Never merge anything into `hot-fix`, and never push to `main`. See [docs/releasing.md](docs/releasing.md).
 - Merge with a merge commit. Do not squash or rebase.
 
 ## Ask first

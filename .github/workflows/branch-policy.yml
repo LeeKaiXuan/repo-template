@@ -12,18 +12,37 @@ jobs:
     name: branch-policy
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
     steps:
-      - name: Only develop and hot-fix may merge into main
+      - name: Check the source and target branches
         env:
+          GH_TOKEN: ${{ github.token }}
           BASE: ${{ github.base_ref }}
           HEAD: ${{ github.head_ref }}
           HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          fail() {
+            echo "::error::$1"
+            exit 1
+          }
+
+          if [[ "$BASE" == hot-fix ]]; then
+            fail "Nothing is merged into hot-fix. Change the target branch to develop."
+          fi
           if [[ "$BASE" != main ]]; then
             exit 0
           fi
-          if [[ "$HEAD_REPO" == "$GITHUB_REPOSITORY" && ( "$HEAD" == develop || "$HEAD" == hot-fix ) ]]; then
-            exit 0
+          if [[ "$HEAD_REPO" != "$GITHUB_REPOSITORY" || ( "$HEAD" != develop && "$HEAD" != hot-fix ) ]]; then
+            fail "Only develop and hot-fix may merge into main. Change the target branch to develop."
           fi
-          echo "::error::Change the target branch: hot-fix for a bug fix, develop for anything else."
-          exit 1
+
+          # A merge commit on hot-fix means that another branch was merged into it.
+          if [[ "$HEAD" == hot-fix ]]; then
+            merges="$(gh api --paginate "repos/$GITHUB_REPOSITORY/compare/main...$HEAD_SHA?per_page=100" \
+              --jq '.commits[] | select((.parents | length) > 1) | .sha')"
+            if [[ -n "$merges" ]]; then
+              fail "hot-fix contains merge commits: ${merges//$'\n'/ }"
+            fi
+          fi
