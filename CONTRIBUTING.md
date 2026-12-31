@@ -27,7 +27,7 @@ CI runs these same four scripts, so a change that passes on your machine should 
 
 ## Send a pull request
 
-1. Create a branch from `develop`, and open the pull request against `develop`. The maintainer decides whether a bug fix also goes out early through `hot-fix`.
+1. Create a branch from `develop`, and open the pull request against `develop`. The maintainer decides whether a bug fix also goes out early through `hot-fix`, where each commit names the bug report.
 2. Keep the pull request to one topic.
 3. Add or update tests when behavior changes.
 4. Update the documentation when users will notice the change.
