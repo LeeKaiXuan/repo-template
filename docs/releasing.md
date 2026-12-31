@@ -4,7 +4,7 @@
 
 | Branch | Purpose | Changes come from |
 | --- | --- | --- |
-| `main` | Released code. Protected. | Pull requests from `develop` or `hot-fix` only |
+| `main` | Released code. Protected by a ruleset. | Pull requests from `develop` or `hot-fix` only |
 | `develop` | New features and other development | Topic branches, and `hot-fix` |
 | `hot-fix` | Fixes for reported bugs only. Each commit names its issue | Commits that the maintainer makes directly on it, and fast-forwards to `main` |
 
@@ -29,6 +29,8 @@ Write one line for each commit, and nothing else on that line. It replaces every
 All pull requests use a merge commit. Squash and rebase merges are turned off, because `develop` and `hot-fix` live on after each merge and need to share history with `main`.
 
 Never delete `develop` or `hot-fix` after merging them.
+
+With GitHub Free, rulesets work only in public repositories. While the repository is private, GitHub does not protect these branches: a pull request can be merged when its checks fail, and anyone with write access can push to `main`. Follow the rules anyway, and look at the checks before you merge.
 
 ## Version numbers
 
@@ -76,6 +78,8 @@ The first release is `0.1.0`, or `1.0.0` if you select **breaking**.
 The workflow works out the version with `scripts/next-version`.
 
 ## Fix a security vulnerability
+
+Security advisories exist only in public repositories. While the repository is private, fix the problem like any other bug, with an issue.
 
 Keep the problem private until the fixed version is out. Do not open an issue for it. This is the one case where a commit on `hot-fix` names no issue. Its title names the advisory instead, for example `Fix a path traversal in uploads (GHSA-xxxx-xxxx-xxxx)`.
 
