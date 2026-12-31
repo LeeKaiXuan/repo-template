@@ -38,11 +38,38 @@ jobs:
             fail "Only develop and hot-fix may merge into main. Change the target branch to develop."
           fi
 
-          # A merge commit on hot-fix means that another branch was merged into it.
-          if [[ "$HEAD" == hot-fix ]]; then
-            merges="$(gh api --paginate "repos/$GITHUB_REPOSITORY/compare/main...$HEAD_SHA?per_page=100" \
-              --jq '.commits[] | select((.parents | length) > 1) | .sha')"
-            if [[ -n "$merges" ]]; then
-              fail "hot-fix contains merge commits: ${merges//$'\n'/ }"
-            fi
+          if [[ "$HEAD" != hot-fix ]]; then
+            exit 0
           fi
+
+          # Print "<commit> <first parent> <other parents>" for each commit that is not in main.
+          new_commits() {
+            gh api --paginate "repos/$GITHUB_REPOSITORY/compare/main...$1?per_page=100" \
+              --jq '.commits[] | [.sha, .parents[].sha] | join(" ")'
+          }
+
+          develop_sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/heads/develop" --jq .sha)"
+          develop="$(new_commits "$develop_sha")"
+          hot_fix="$(new_commits "$HEAD_SHA")"
+
+          # Follow the first parents of develop to find the commits made on it.
+          # Commits that reached develop by a merge, such as fixes from hot-fix, are not among them.
+          declare -A first_parent on_develop
+          while read -r commit parent _; do
+            if [[ -n "$commit" ]]; then first_parent[$commit]="$parent"; fi
+          done <<< "$develop"
+          commit="$develop_sha"
+          while [[ -n "${first_parent[$commit]:-}" ]]; do
+            on_develop[$commit]=1
+            commit="${first_parent[$commit]}"
+          done
+
+          while read -r commit _ other; do
+            if [[ -z "$commit" ]]; then continue; fi
+            if [[ -n "$other" ]]; then
+              fail "hot-fix contains the merge commit $commit. Nothing may be merged into hot-fix."
+            fi
+            if [[ -n "${on_develop[$commit]:-}" ]]; then
+              fail "hot-fix and develop share the unreleased commit $commit. Either develop was merged into hot-fix, or hot-fix was merged into develop without --no-ff. Release develop instead."
+            fi
+          done <<< "$hot_fix"

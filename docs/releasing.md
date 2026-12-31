@@ -8,7 +8,7 @@
 | `develop` | New features and other development | Topic branches, and `hot-fix` |
 | `hot-fix` | Fixes for reported bugs only, each linked to an issue | Commits that the maintainer makes directly on it, and fast-forwards to `main` |
 
-Nothing is ever merged into `hot-fix`, not even `main`. That keeps unreleased features out of a patch release. The `branch-policy` check rejects pull requests into `hot-fix`, and rejects a `hot-fix` release that contains a merge commit.
+Nothing is ever merged into `hot-fix`, not even `main`. That keeps unreleased features out of a patch release. The `branch-policy` check rejects pull requests into `hot-fix`, and rejects a `hot-fix` release that contains a merge commit or a commit made on `develop`.
 
 All pull requests use a merge commit. Squash and rebase merges are turned off, because `develop` and `hot-fix` live on after each merge and need to share history with `main`.
 
@@ -34,9 +34,11 @@ The first release is `0.1.0`, or `1.0.0` if you select **breaking**.
    git fetch origin
    git switch develop
    git pull --ff-only
-   git merge origin/hot-fix
+   git merge --no-ff origin/hot-fix
    git push origin develop
    ```
+
+   Keep `--no-ff`. Without it, `branch-policy` cannot tell the fixes from work that was done on `develop`.
 
 2. Open a pull request from `develop` or `hot-fix` into `main`, and merge it when the checks pass.
 3. Right after the merge, fast-forward both branches to `main`. This needs no pull request, and does not wait for the release.
