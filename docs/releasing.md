@@ -29,6 +29,21 @@ The first release is `0.1.0`, or `1.0.0` if you select **breaking**.
 1. Open a pull request from `develop` or `hot-fix` into `main`, and merge it when the checks pass.
 2. Go to **Actions → Release → Run workflow** on `main`. Select **breaking** if the release breaks compatibility. Leave **dry run** on to see the version first.
 3. Run it again with **dry run** off. This creates the tag and the GitHub release.
-4. Merge `main` back into both `develop` and `hot-fix` with pull requests, so that they start from the released code.
+4. Bring `develop` and `hot-fix` up to `main`, so that they start from the released code. This needs no pull request:
+
+   ```sh
+   git fetch origin
+   git push origin origin/main:refs/heads/develop
+   git push origin origin/main:refs/heads/hot-fix
+   ```
+
+   These pushes only fast-forward. Git rejects one if that branch has commits that are not in `main` yet, for example when `develop` has new work after a `hot-fix` release. Merge `main` into that branch instead:
+
+   ```sh
+   git switch develop
+   git pull --ff-only
+   git merge origin/main
+   git push origin develop
+   ```
 
 The workflow works out the version with `scripts/next-version`.
