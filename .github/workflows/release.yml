@@ -1,0 +1,74 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      breaking:
+        description: This release breaks compatibility (raises the major version)
+        type: boolean
+        default: false
+      dry_run:
+        description: Only show the next version, do not publish
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    name: prepare
+    if: ${{ !github.event.repository.is_template }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - name: Require the main branch
+        run: |
+          if [[ "$GITHUB_REF" != refs/heads/main ]]; then
+            echo "::error::Run this workflow from the main branch."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: version
+        name: Work out the next version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BREAKING: ${{ inputs.breaking }}
+        run: |
+          version="$(./scripts/next-version)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Next version: **$version**" >> "$GITHUB_STEP_SUMMARY"
+      # TODO(template): Install your language's toolchain here, as in ci.yml.
+      - run: ./scripts/setup
+      - run: ./scripts/lint
+      - run: ./scripts/test
+      - run: ./scripts/build
+
+  publish:
+    name: publish
+    needs: prepare
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      # TODO(template): To ship files, upload them in "prepare", download them here,
+      # and add their paths to the command below.
+      - name: Create the tag and the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: gh release create "$VERSION" --target "$GITHUB_SHA" --title "$VERSION" --generate-notes

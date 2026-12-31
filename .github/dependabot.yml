@@ -1,0 +1,24 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # TODO(template): Add your language, for example cargo, maven or uv.
+  # - package-ecosystem: cargo
+  #   directory: /
+  #   target-branch: develop
+  #   schedule:
+  #     interval: weekly
+  #   cooldown:
+  #     default-days: 7
+  #   groups:
+  #     minor-and-patch:
+  #       update-types: [minor, patch]

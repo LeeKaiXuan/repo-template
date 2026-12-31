@@ -1,0 +1,10 @@
+# Store text files with LF line endings
+* text=auto
+
+# These must keep LF on every platform, or they will not run
+*.sh text eol=lf
+/scripts/* text eol=lf
+
+# Windows scripts need CRLF
+*.bat text eol=crlf
+*.cmd text eol=crlf

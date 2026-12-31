@@ -1,0 +1,29 @@
+name: Branch policy
+
+on:
+  pull_request:
+    # "edited" reruns the check when someone changes the target branch.
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+jobs:
+  branch-policy:
+    name: branch-policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Only develop and hot-fix may merge into main
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          if [[ "$BASE" != main ]]; then
+            exit 0
+          fi
+          if [[ "$HEAD_REPO" == "$GITHUB_REPOSITORY" && ( "$HEAD" == develop || "$HEAD" == hot-fix ) ]]; then
+            exit 0
+          fi
+          echo "::error::Change the target branch: hot-fix for a bug fix, develop for anything else."
+          exit 1

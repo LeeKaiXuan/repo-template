@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Run all automated tests.
+# Examples: cargo test | mvn test | uv run pytest
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+# TODO(template): Replace the two lines below with your command.
+echo "scripts/test is not set up yet. Edit it for your language." >&2
+exit 1

@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Print the version of the next release, as <major>.<minor>.<patch>.
+#   BREAKING=true                               major + 1, minor and patch = 0
+#   only hot-fix was merged since last release  patch + 1
+#   anything else                               minor + 1, patch = 0
+# Needs the full git history, and GITHUB_REPOSITORY and GH_TOKEN for the GitHub CLI.
+set -euo pipefail
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+number='(0|[1-9][0-9]*)'
+tags="$(git tag --merged HEAD --sort=-version:refname)"
+last="$(grep -Em1 "^$number\\.$number\\.$number\$" <<< "$tags" || true)"
+
+commits="$(git rev-list --first-parent "${last:+$last..}HEAD")"
+if [[ -z "$commits" ]]; then
+    echo "Nothing to release: no commits since $last." >&2
+    exit 1
+fi
+
+IFS=. read -r major minor patch <<< "${last:-0.0.0}"
+
+if [[ "${BREAKING:-false}" == true ]]; then
+    echo "$((major + 1)).0.0"
+    exit
+fi
+
+# The first release has nothing to fix, so it is never a patch.
+only_hot_fix=true
+if [[ -z "$last" ]]; then
+    only_hot_fix=false
+else
+    for commit in $commits; do
+        source="$(gh api "repos/$GITHUB_REPOSITORY/commits/$commit/pulls" \
+            --jq ".[] | select(.merge_commit_sha == \"$commit\" and .base.ref == \"main\") | .head.ref")"
+        if [[ "$source" != hot-fix ]]; then
+            only_hot_fix=false
+            break
+        fi
+    done
+fi
+
+if [[ "$only_hot_fix" == true ]]; then
+    echo "$major.$minor.$((patch + 1))"
+else
+    echo "$major.$((minor + 1)).0"
+fi

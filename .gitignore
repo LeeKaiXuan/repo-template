@@ -1,0 +1,26 @@
+# Add the entries for your language: https://github.com/github/gitignore
+
+# Build output
+/build/
+/dist/
+/out/
+
+# Local settings and secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Logs and temporary files
+*.log
+*.tmp
+
+# Operating systems and editors
+.DS_Store
+Thumbs.db
+*~
+*.swp
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
