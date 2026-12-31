@@ -28,16 +28,29 @@
   gh api -X PATCH 'repos/{owner}/{repo}' -F allow_merge_commit=true -F allow_squash_merge=false -F allow_rebase_merge=false -F delete_branch_on_merge=false
   ```
 
+- [ ] **合併訊息用 PR 標題**：在同一區塊，把 **Allow merge commits** 的預設訊息改成 **Pull request title and description**，`main` 的歷史會比較好讀。
+
+  ```sh
+  gh api -X PATCH 'repos/{owner}/{repo}' -f merge_commit_title=PR_TITLE -f merge_commit_message=PR_BODY
+  ```
+
 - [ ] **不可變更的發佈**：**Settings → General → Releases**，勾選 **Enable release immutability**。只對之後的發佈有效，所以要在第一次發佈前開。
 
   ```sh
   gh api -X PUT 'repos/{owner}/{repo}/immutable-releases'
   ```
 
-- [ ] **Actions 預設唯讀**：**Settings → Actions → General → Workflow permissions**，選 **Read repository contents and packages permissions**。需要更多權限的 workflow 已在檔案裡自己宣告。
+- [ ] **Actions 預設唯讀**：**Settings → Actions → General → Workflow permissions**，選 **Read repository contents and packages permissions**。需要更多權限的 workflow 已在檔案裡自己宣告。同一區塊的 **Allow GitHub Actions to create and approve pull requests** 不要勾選。
 
   ```sh
-  gh api -X PUT 'repos/{owner}/{repo}/actions/permissions/workflow' -f default_workflow_permissions=read
+  gh api -X PUT 'repos/{owner}/{repo}/actions/permissions/workflow' -f default_workflow_permissions=read -F can_approve_pull_request_reviews=false
+  ```
+
+- [ ] **簡介和 topics**：repo 首頁右側 **About** 的齒輪圖示，讓別人比較容易搜尋到。
+- [ ] **關掉用不到的頁面**：**Settings → General → Features**，取消 **Wikis** 和 **Projects**。
+
+  ```sh
+  gh api -X PATCH 'repos/{owner}/{repo}' -F has_wiki=false -F has_projects=false
   ```
 
 - [ ] **Dependabot alerts**：**Settings → Advanced Security**。
@@ -74,6 +87,14 @@ gh actions-lock
   gh api -X POST 'repos/{owner}/{repo}/rulesets' --input .github/rulesets/main.json
   ```
 
+- [ ] **保護 `develop` 和 `hot-fix`**：用同樣的方法匯入 `.github/rulesets/long-lived.json`。匯入後不能刪除或 force push 這兩個分支，但還是可以直接 push。
+
+  ```sh
+  gh api -X POST 'repos/{owner}/{repo}/rulesets' --input .github/rulesets/long-lived.json
+  ```
+
+用了 ruleset 就不用再設舊的 branch protection。
+
 - [ ] **私下回報漏洞**：**Settings → Advanced Security → Private vulnerability reporting**。`SECURITY.md` 會請人用它。
 
   ```sh
@@ -98,6 +119,8 @@ gh api 'repos/{owner}/{repo}' --jq '{visibility, allow_merge_commit, allow_squas
 gh api 'repos/{owner}/{repo}/immutable-releases'
 gh api 'repos/{owner}/{repo}/private-vulnerability-reporting'
 gh api 'repos/{owner}/{repo}/rules/branches/main' --jq '.[].type'
+gh api 'repos/{owner}/{repo}/rules/branches/develop' --jq '.[].type'
+gh api 'repos/{owner}/{repo}/rules/branches/hot-fix' --jq '.[].type'
 ```
 
 ## 之後才加
